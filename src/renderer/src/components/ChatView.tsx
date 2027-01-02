@@ -514,7 +514,7 @@ function errorTitle({ agent, acpSessionId, failedTurn }: Session): string {
 }
 
 function ErrorCard({ session, message }: { session: Session; message: string }): React.JSX.Element {
-  const path = missingFolderIn(message)
+  const path = missingFolderIn(message, currentPlatform())
   const outdated = UPDATABLE_AGENTS.find(
     (agent) => agent === session.agent && saysCliTooOld(agent, message)
   )

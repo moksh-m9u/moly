@@ -1,6 +1,8 @@
 import { messageOf } from '../../shared/errors'
 import { MAX_ADOPT_BYTES } from '../../shared/numbers'
 import type { ModelFamily } from '../../shared/model-family'
+import { isExactPath } from '../../shared/path-rules'
+import type { Platform } from '../../shared/platform'
 import type { AgentKind, GoalSnapshot, LimitHit } from '../../shared/types'
 import { currentLanguage, plural, t, tAround } from './strings/t'
 
@@ -123,11 +125,11 @@ export const failure = (error: unknown, fallback: string): string =>
 
 // Read from the message's own template, so a path with spaces comes back whole and a message that
 // merely mentions a path gives nothing.
-export function missingFolderIn(message: string): string | null {
+export function missingFolderIn(message: string, platform: Platform): string | null {
   const [before, after] = tAround('errors.taskFolderMissing', ['path'])
   if (!message.startsWith(before) || !message.endsWith(after)) return null
   const path = message.slice(before.length, message.length - after.length)
-  return path.startsWith('/') ? path : null
+  return isExactPath(path, platform) ? path : null
 }
 
 export function formatDay(isoDate: string): string {

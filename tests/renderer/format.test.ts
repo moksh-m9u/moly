@@ -33,23 +33,37 @@ it("errorMessage strips Electron's invoke prefix and the error class", () => {
 
 it('missingFolderIn finds the folder of a missing-folder error, and nothing in other messages', () => {
   const missing = t('errors.taskFolderMissing', { path: '/Users/me/molylab/worktrees/a/b/c' })
-  expect(missingFolderIn(missing)).toBe('/Users/me/molylab/worktrees/a/b/c')
+  expect(missingFolderIn(missing, 'mac')).toBe('/Users/me/molylab/worktrees/a/b/c')
   expect(
-    missingFolderIn(t('errors.taskFolderMissing', { path: '/Users/me/Project folders/task ' }))
+    missingFolderIn(
+      t('errors.taskFolderMissing', { path: '/Users/me/Project folders/task ' }),
+      'mac'
+    )
   ).toBe('/Users/me/Project folders/task ')
-  expect(missingFolderIn(t('errors.agentExited', { code: 3 }))).toBeNull()
-  expect(missingFolderIn('Use a/relative/path')).toBeNull()
-  expect(missingFolderIn('spawn /opt/homebrew/bin/claude EACCES')).toBeNull()
+  expect(missingFolderIn(t('errors.agentExited', { code: 3 }), 'mac')).toBeNull()
+  expect(missingFolderIn('Use a/relative/path', 'mac')).toBeNull()
+  expect(missingFolderIn('spawn /opt/homebrew/bin/claude EACCES', 'mac')).toBeNull()
   expect(
-    missingFolderIn('error: could not lock config file /Users/me/.gitconfig: Permission denied')
+    missingFolderIn(
+      'error: could not lock config file /Users/me/.gitconfig: Permission denied',
+      'mac'
+    )
   ).toBeNull()
 })
+
+it.each(['C:\\Users\\me\\worktrees\\task', 'C:/Users/me/task', '\\\\server\\share\\task'])(
+  'missingFolderIn finds a Windows folder: %s',
+  (path) => {
+    const missing = t('errors.taskFolderMissing', { path })
+    expect(missingFolderIn(missing, 'windows')).toBe(path)
+  }
+)
 
 it('missingFolderIn reads the missing-folder error in the language chosen after start', () => {
   setLanguage('ru')
   const missing = t('errors.taskFolderMissing', { path: '/Users/me/a b' })
   expect(missing).toBe('Папка рабочей копии не найдена: /Users/me/a b')
-  expect(missingFolderIn(missing)).toBe('/Users/me/a b')
+  expect(missingFolderIn(missing, 'mac')).toBe('/Users/me/a b')
 })
 
 it('formatDay formats ISO dates without locale-dependent month names', () => {
