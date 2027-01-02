@@ -357,6 +357,11 @@ const GIT_VALUE_FLAGS: Partial<Record<string, string>> = {
   tag: 'mFu'
 }
 
+// Git also takes the start of a long flag: --forc is --force.
+function startsLongFlag(word: string, flag: string): boolean {
+  return /^--./.test(word) && flag.startsWith(word)
+}
+
 // The words up to `--` with grouped flags apart and without the values: -qf is -q -f, -bfix is -b.
 function gitWords(sub: string, options: string[]): string[] {
   const takesValue = GIT_VALUE_FLAGS[sub] ?? ''
@@ -366,7 +371,9 @@ function gitWords(sub: string, options: string[]): string[] {
     if (!/^-\w/.test(option)) {
       words.push(option)
       if (option === '--') break
-      if (option === '--sort' || option === '--message') i++
+      const takesTagText =
+        sub === 'tag' && ['--message', '--trailer'].some((flag) => startsLongFlag(option, flag))
+      if (option === '--sort' || option === '--message' || takesTagText) i++
       continue
     }
     for (let at = 1; at < option.length; at++) {
@@ -379,23 +386,31 @@ function gitWords(sub: string, options: string[]): string[] {
   return words
 }
 
-// Throws away uncommitted work, or a ref or reflog entries of the repository every worktree shares.
+// Throws away uncommitted work, or deletes or overwrites a ref or reflog entries of the repository
+// every worktree shares.
 function gitDiscards(sub: string, options: string[]): boolean {
   const words = gitWords(sub, options)
-  const has = (...flags: string[]): boolean => words.some((word) => flags.includes(word))
+  const has = (...flags: string[]): boolean =>
+    words.some((word) => {
+      const [name] = word.split('=', 1)
+      return flags.some((flag) => flag === name || startsLongFlag(name, flag))
+    })
   switch (sub) {
     case 'clean':
     case 'rm':
       return true
     case 'reset':
-      return has('--hard')
+      return has('--hard', '--merge')
     case 'checkout':
+      if (has('-f', '--force', '-B')) return true
+      // A new branch takes a start point but no files.
+      if (has('-b', '--orphan')) return false
       return (
-        has('--', '.', '-f', '--force', '-p', '--patch', '--ours', '--theirs') ||
+        has('--', '.', '-p', '--patch', '--ours', '--theirs') ||
         options.filter((option) => !option.startsWith('-')).length > 1
       )
     case 'switch':
-      return has('-f', '--force', '--discard-changes')
+      return has('-f', '--force', '--discard-changes', '-C', '--force-create')
     case 'restore':
       return !has('--staged', '-S') || has('--worktree', '-W')
     case 'stash':
@@ -403,9 +418,9 @@ function gitDiscards(sub: string, options: string[]): boolean {
     case 'reflog':
       return ['expire', 'delete', 'drop'].includes(options[0])
     case 'branch':
-      return has('-d', '-D', '--delete', '-f', '--force')
+      return has('-d', '-D', '--delete', '-f', '--force', '-M', '-C')
     case 'tag':
-      return has('-d', '--delete')
+      return has('-d', '--delete', '-f', '--force')
     default:
       return false
   }
