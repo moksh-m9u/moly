@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.1.9 · 2027-01-02
+
+### New
+
+- Every new version comes with a small scene on the update card: Moly pops out of a parcel, sits in a bath or flies to the Moon.
+
+### Improved
+
+- **While an agent works, its thoughts and steps stay in one line that says what it is doing. Click the line to see them.**
+- The dialog for going back to an earlier reply names the later replies whose changes stay.
+- Restore files and Fork from here appear once a reply is finished.
+- A goal is set with a small flag button in the reply field.
+- A turning icon in a chat means only that the agent is replying. Background work is stopped in its opened list.
+
+### Fixed
+
+- **Chats with Codex get their titles and quick replies.**
+- **An update no longer deletes the changes you made to a skill in the library: Moly shows the differences and asks.**
+- **Agents can fill in forms and type in the preview.**
+- **Shortcuts and the keys that answer a permission request work with Ukrainian, Russian and French keyboards.**
+- **The line under a command no longer says “Changes nothing” when a flag or a variable makes the command write a file, read outside the worktree or run another program.**
+- The line under a git command no longer says that making a branch deletes files, and it names a command that overwrites a branch or a tag.
+- Enter on a link or in another field no longer sends a quick reply.
+- Moly hides more kinds of tokens in the diagnostics file and in the settings of an agent, and does not upload a file with one to Linear.
+- No remark is lost when several skills check a plan or a checker reports twice, and a remark that is still not fixed goes back to the agent.
+- Files with names outside English are recognized in merge conflicts, in failed checks and in “Always ask me before”.
+- The notification about a finished reply reads links and code right and skips a table or a closing question at its end, also in Chinese, Japanese and Arabic.
+- Questions written with the Arabic question mark get quick replies.
+- The preview finds the address of a dev server written as a link.
+- The output of a background command shows as plain text, without colour codes or every step of a progress bar.
+- On Windows, projects with the same name are told apart by their folders, and the card about a missing task folder can copy its path.
+- The permission card shows a new file without an extra empty line.
+
 ## 0.1.8 · 2026-12-30
 
 ### Improved
