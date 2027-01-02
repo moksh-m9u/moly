@@ -9,6 +9,9 @@ function githubPath(remote: string): string | null {
   if (host === 'github.com' && ['https:', 'http:', 'ssh:', 'git:'].includes(url.protocol)) {
     return url.pathname
   }
+  if (host === 'www.github.com' && ['https:', 'http:'].includes(url.protocol)) {
+    return url.pathname
+  }
   if (host === 'ssh.github.com' && url.protocol === 'ssh:') {
     return url.pathname
   }

@@ -5,6 +5,8 @@ it.each([
   'https://github.com/owner/repo',
   'https://github.com/owner/repo.git/',
   'https://GitHub.com/owner/repo.git',
+  'https://www.github.com/owner/repo.git',
+  'https://WWW.GitHub.com/owner/repo',
   'http://github.com/owner/repo.git',
   'git://github.com/owner/repo.git',
   'ssh://git@github.com/owner/repo.git',
@@ -33,6 +35,8 @@ it.each([
   'git://ssh.github.com/owner/repo.git',
   'git@github.com:owner/repo/extra',
   'https://github.com.evil.test/owner/repo',
+  'https://www.github.com.evil.test/owner/repo',
+  'https://www.github.com/owner/repo/issues',
   'git@gitlab.com:owner/repo.git'
 ])('rejects a remote that does not identify a GitHub repository: %s', (remote) => {
   expect(githubRepo(remote)).toBeNull()
