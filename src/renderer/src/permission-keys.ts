@@ -1,11 +1,14 @@
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { pickOptionId } from '../../shared/permissions'
+import { shortcutKey } from '../../shared/shortcuts'
 import type { PermissionRequest } from '../../shared/types'
 import { isTextEntry } from './dom'
 import { run } from './store'
 import { t } from './strings/t'
 
-type KeyPress = Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey' | 'repeat'>
+type KeyPress = Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey' | 'repeat'> & {
+  code?: string
+}
 
 interface AnswerKeys {
   allow: string
@@ -26,7 +29,7 @@ export function optionForKey(
   keys: AnswerKeys = chatKeys()
 ): string | null | undefined {
   if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return undefined
-  const key = event.key.toUpperCase()
+  const key = shortcutKey(event).toUpperCase()
   if (key === keys.allow && allow) return allow
   return key === keys.deny ? reject : undefined
 }

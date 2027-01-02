@@ -8,6 +8,7 @@ import {
   shortcutConflict,
   shortcutFromKey,
   shortcutLabel,
+  shortcutToRecord,
   type ShortcutAction,
   type Shortcuts,
   keepsShiftReserved,
@@ -99,7 +100,9 @@ export function ShortcutsSettings({ state }: { state: AppState }): React.JSX.Ele
                     setWarning(t('shortcuts.typesText'))
                     return
                   }
-                  const binding = shortcutFromKey(event, platform)
+                  // The switcher reads Shift as its step back, so it records the press unchanged.
+                  const read = action === 'sessionSwitch' ? shortcutFromKey : shortcutToRecord
+                  const binding = read(event, platform)
                   if (!binding) {
                     setWarning(t('shortcuts.invalid'))
                     return
