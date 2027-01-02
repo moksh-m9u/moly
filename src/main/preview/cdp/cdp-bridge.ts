@@ -2,6 +2,7 @@ import type { NativeImage, WebContents } from 'electron'
 import { isRecord } from '../../../shared/record'
 import { messageOf } from '../../../shared/errors'
 import { tEnglish } from '../../../renderer/src/strings/t'
+import { platform } from '../../platform'
 import { acquireElectronDebugger } from './debugger-lease'
 import { decideCommand } from './command-policy'
 import { CdpTargetShim, PAGE_SESSION, type CdpScope } from './target-shim'
@@ -190,7 +191,8 @@ export function attachCdp(
         scope,
         targetId: initialized.targetId,
         browserContextId: initialized.browserContextId,
-        chromeVersion: process.versions.chrome ?? ''
+        chromeVersion: process.versions.chrome ?? '',
+        platform
       })
       let result: unknown
       switch (decision.kind) {
@@ -212,7 +214,12 @@ export function attachCdp(
                 : image.toPNG()
               ).toString('base64')
             }
-          } else result = await forward(method, params, scope === 'child' ? sessionId : undefined)
+          } else
+            result = await forward(
+              method,
+              decision.params ?? params,
+              scope === 'child' ? sessionId : undefined
+            )
           if (scope === 'page' && isReplayed(method)) replay.set(method, params)
           break
         }

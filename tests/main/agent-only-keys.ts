@@ -440,6 +440,7 @@ export const AGENT_ONLY_KEYS: readonly StringKey[] = [
   'preview.cdp.devtoolsOpen',
   'preview.cdp.interrupted',
   'preview.cdp.invalidCommand',
+  'preview.cdp.keyRefused',
   'preview.cdp.navigationDenied',
   'preview.cdp.noTarget',
   'preview.cdp.oneContext',

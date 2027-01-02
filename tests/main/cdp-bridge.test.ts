@@ -10,6 +10,8 @@ import {
   type FakePreviewWebContents
 } from '../fixtures/fake-preview'
 
+vi.mock('../../src/main/platform', () => ({ platform: 'mac' }))
+
 interface Harness {
   debuggerApi: FakeDebugger
   wc: FakePreviewWebContents
@@ -292,9 +294,10 @@ describe('CDP bridge', () => {
         { type: 'keyDown', key: 'a', modifiers: 2, windowsVirtualKeyCode: 65 }
       ],
       ['Input.dispatchKeyEvent', { type: 'keyDown', key: 'Delete', windowsVirtualKeyCode: 46 }],
+      // A release carries no editing command.
+      ['Input.dispatchKeyEvent', { type: 'keyUp', windowsVirtualKeyCode: 65, modifiers: 4 }],
       // Shift and Alt pressed while Ctrl or Cmd is already down.
       ['Input.dispatchKeyEvent', { type: 'keyDown', windowsVirtualKeyCode: 16, modifiers: 10 }],
-      ['Input.dispatchKeyEvent', { type: 'keyDown', windowsVirtualKeyCode: 16, modifiers: 12 }],
       ['Input.dispatchKeyEvent', { type: 'keyDown', windowsVirtualKeyCode: 18, modifiers: 3 }],
       [
         'Input.dispatchKeyEvent',
@@ -308,29 +311,61 @@ describe('CDP bridge', () => {
   })
 
   it.each([
+    ['Cmd+A', { windowsVirtualKeyCode: 65, modifiers: 4 }, 'selectAll'],
+    ['Cmd+Z', { windowsVirtualKeyCode: 90, modifiers: 4 }, 'undo'],
+    ['Cmd+Shift+Z', { windowsVirtualKeyCode: 90, modifiers: 12 }, 'redo']
+  ])('adds the editing command of %s on macOS', async (_name, keys, command) => {
+    const s = setup()
+    const params = { type: 'rawKeyDown', ...keys }
+    await s.send('Input.dispatchKeyEvent', params, 'moly-page')
+    expect(s.debuggerApi.sendCommand).toHaveBeenLastCalledWith(
+      'Input.dispatchKeyEvent',
+      { ...params, commands: [command] },
+      undefined
+    )
+  })
+
+  it('leaves Cmd+A as sent on Windows, where it is the Windows key', () => {
+    const decision = decideCommand(
+      'Input.dispatchKeyEvent',
+      { type: 'rawKeyDown', windowsVirtualKeyCode: 65, modifiers: 4 },
+      {
+        scope: 'page',
+        targetId: 'page',
+        browserContextId: 'space',
+        chromeVersion: '145',
+        platform: 'windows'
+      }
+    )
+    expect(decision).toEqual({ kind: 'forward' })
+  })
+
+  it.each([
     ['Ctrl+V', { key: 'v', code: 'KeyV', windowsVirtualKeyCode: 86, modifiers: 2 }],
     ['Cmd+V', { key: 'v', code: 'KeyV', windowsVirtualKeyCode: 86, modifiers: 4 }],
-    ['Ctrl+Shift+V', { key: 'V', windowsVirtualKeyCode: 86, modifiers: 10 }],
     [
       'Ctrl+V under another name',
       { key: 'a', code: 'KeyA', windowsVirtualKeyCode: 86, modifiers: 2 }
     ],
     ['Ctrl+C', { key: 'c', windowsVirtualKeyCode: 67, modifiers: 2 }],
-    ['Ctrl+Insert', { key: 'Insert', windowsVirtualKeyCode: 45, modifiers: 2 }],
+    ['Cmd+V without a key code', { key: 'v', code: 'KeyV', modifiers: 4 }],
     ['Shift+Insert', { code: 'Insert', modifiers: 8 }],
     ['Shift+Delete', { key: 'Delete', code: 'Delete', windowsVirtualKeyCode: 46, modifiers: 8 }],
-    ['Ctrl+Shift+Delete', { key: 'Delete', windowsVirtualKeyCode: 46, modifiers: 10 }],
     ['Shift+Insert folded into the key code', { windowsVirtualKeyCode: 65581, modifiers: 0 }],
     ['a native key code', { windowsVirtualKeyCode: 65, nativeVirtualKeyCode: 13, modifiers: 4 }],
     ['a native key code of zero', { key: 'a', nativeVirtualKeyCode: 0 }],
+    ['a key code that is not a number', { windowsVirtualKeyCode: '' }],
     ['the Paste key', { key: 'Paste', code: 'Paste' }],
     ['an editing command', { key: 'x', commands: ['paste'] }]
-  ])('refuses %s, which reaches the clipboard', async (_name, keys) => {
+  ])('refuses %s', async (_name, keys) => {
     const s = setup()
     expect(
       await s.send('Input.dispatchKeyEvent', { type: 'keyDown', ...keys }, 'moly-page')
     ).toMatchObject({
-      error: { message: 'Input.dispatchKeyEvent is not available in the Moly preview' }
+      error: {
+        message:
+          'This key press is not allowed in the Moly preview: paste, copy, cut and most Ctrl or Cmd shortcuts are refused'
+      }
     })
     expect(s.debuggerApi.sendCommand).toHaveBeenCalledTimes(1)
   })
@@ -495,7 +530,13 @@ describe('CDP failure boundaries', () => {
           const result = decideCommand(
             method,
             { url: 'https://preview.test' },
-            { scope, targetId: 'page', browserContextId: 'space', chromeVersion: '145' }
+            {
+              scope,
+              targetId: 'page',
+              browserContextId: 'space',
+              chromeVersion: '145',
+              platform: 'mac'
+            }
           )
           expect(result.kind).toBe(
             scope === 'page' || scope === 'child'

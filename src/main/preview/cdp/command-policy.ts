@@ -1,10 +1,11 @@
 import { isRecord } from '../../../shared/record'
+import type { Platform } from '../../../shared/platform'
 import { isAllowedPreviewUrl } from '../urls'
 import { tEnglish } from '../../../renderer/src/strings/t'
 import { type CdpScope, tabTargetId } from './target-shim'
 
 export type PolicyDecision =
-  | { kind: 'forward' }
+  | { kind: 'forward'; params?: Record<string, unknown> }
   | { kind: 'shim'; scope: 'browser' | 'tab' }
   | { kind: 'answer'; result: Record<string, unknown> }
   | { kind: 'refuse'; message: string }
@@ -66,29 +67,38 @@ const browserShim = new Set([
   'Target.detachFromTarget'
 ])
 
-// Editing keys an agent may hold with Ctrl or Cmd: A, Y, Z and the ones that move or delete.
-const chordKeys = new Set([8, 13, 35, 36, 37, 38, 39, 40, 46, 65, 89, 90])
+// Key codes an agent may press with Ctrl or Cmd: Enter, A, Y, Z, the keys that move or delete, and
+// Shift, Ctrl, Alt, Cmd or Windows themselves.
+const chordKeys = new Set([8, 13, 16, 17, 18, 35, 36, 37, 38, 39, 40, 46, 65, 89, 90, 91, 92])
 
-// Shift, Ctrl, Alt and the two Cmd or Windows keys.
-const modifierKeys = new Set([16, 17, 18, 91, 92])
-
-// Keys that paste or copy would let a page read or replace the user's clipboard.
-function reachesClipboard(p: Record<string, unknown>): boolean {
+// Refuses what would let a page read or replace the user's clipboard, or run a menu command of Moly.
+function isRefusedKeyEvent(p: Record<string, unknown>): boolean {
   if (Array.isArray(p.commands) ? p.commands.length > 0 : p.commands !== undefined) return true
   const names = [p.key, p.code]
-  if (names.some((name) => name === 'Paste' || name === 'Copy' || name === 'Cut')) return true
+  if (['Paste', 'Copy', 'Cut', 'Insert'].some((name) => names.includes(name))) return true
   // On macOS a native key code makes the event run Moly's own menu shortcuts.
   if (p.nativeVirtualKeyCode !== undefined) return true
-  const codes = [p.windowsVirtualKeyCode].filter((code) => code)
+  const code = p.windowsVirtualKeyCode ?? 0
   // Chromium reads modifiers folded into a larger key code: 65536 + 45 is Shift+Insert.
-  if (codes.some((code) => !(Number(code) > 0 && Number(code) <= 255))) return true
-  if (names.includes('Insert') || codes.includes(45)) return true
-  const shift = typeof p.modifiers === 'number' && (p.modifiers & 8) !== 0
+  if (typeof code !== 'number' || !(code >= 0 && code <= 255)) return true
+  if (code === 45) return true
+  const modifiers = typeof p.modifiers === 'number' ? p.modifiers : 0
+  const shift = (modifiers & 8) !== 0
   // Shift+Delete cuts on Windows and Linux.
-  if (shift && (names.includes('Delete') || codes.includes(46))) return true
-  const chord = typeof p.modifiers === 'number' && (p.modifiers & 6) !== 0
-  const modifierKey = codes.every((code) => modifierKeys.has(code as number))
-  return chord && !modifierKey && !codes.every((code) => chordKeys.has(code as number))
+  if (shift && (names.includes('Delete') || code === 46)) return true
+  const chord = (modifiers & 6) !== 0
+  // A chord without a key code cannot be told from paste.
+  return chord && !chordKeys.has(code)
+}
+
+// macOS selects all, undoes and redoes from a menu, which a forwarded key press never reaches.
+function macEditingCommand(p: Record<string, unknown>): string | undefined {
+  if (p.type !== 'keyDown' && p.type !== 'rawKeyDown') return undefined
+  const code = p.windowsVirtualKeyCode
+  if (p.modifiers === 4 && code === 65) return 'selectAll'
+  if (p.modifiers === 4 && code === 90) return 'undo'
+  if (p.modifiers === 12 && code === 90) return 'redo'
+  return undefined
 }
 
 export function decideCommand(
@@ -99,6 +109,7 @@ export function decideCommand(
     targetId: string
     browserContextId: string | undefined
     chromeVersion: string
+    platform: Platform
   }
 ): PolicyDecision {
   const refuse = (message: string): PolicyDecision => ({ kind: 'refuse', message })
@@ -146,8 +157,11 @@ export function decideCommand(
     if (method === 'Target.setAutoAttach') return { kind: 'forward' }
     if (method === 'Page.navigate' && (typeof p.url !== 'string' || !isAllowedPreviewUrl(p.url)))
       return refuse(tEnglish('preview.cdp.navigationDenied', { url: String(p.url) }))
-    if (method === 'Input.dispatchKeyEvent' && reachesClipboard(p))
-      return refuse(tEnglish('preview.cdp.unavailable', { method }))
+    if (method === 'Input.dispatchKeyEvent') {
+      if (isRefusedKeyEvent(p)) return refuse(tEnglish('preview.cdp.keyRefused'))
+      const command = ctx.platform === 'mac' ? macEditingCommand(p) : undefined
+      if (command) return { kind: 'forward', params: { ...p, commands: [command] } }
+    }
     if (allowedMethods.has(method)) return { kind: 'forward' }
   }
   return refuse(tEnglish('preview.cdp.unavailable', { method }))

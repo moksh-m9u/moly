@@ -261,6 +261,8 @@ export const en = {
       closeTarget: 'The preview stays open; navigate it instead',
       oneContext: 'The preview has one browser context; isolated contexts are not available',
       navigationDenied: 'Navigation to {url} is not allowed',
+      keyRefused:
+        'This key press is not allowed in the Moly preview: paste, copy, cut and most Ctrl or Cmd shortcuts are refused',
       unavailable: '{method} is not available in the Moly preview',
       busy: 'Preview debugger is already in use',
       devtoolsOpen: 'DevTools is open on this preview; close it so agents can use the preview',
