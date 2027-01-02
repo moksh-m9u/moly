@@ -27,12 +27,12 @@ export function SidebarColumn({ state }: { state: AppState }): React.JSX.Element
   return (
     <>
       {(!sidebarCollapsed || leaving) && (
-        <ViewBoundary key="full" {...failed}>
+        <ViewBoundary {...failed}>
           <Sidebar state={state} leaving={leaving} />
         </ViewBoundary>
       )}
       {sidebarCollapsed && (
-        <ViewBoundary key="rail" {...failed} compact>
+        <ViewBoundary {...failed} compact>
           <Sidebar state={state} />
         </ViewBoundary>
       )}

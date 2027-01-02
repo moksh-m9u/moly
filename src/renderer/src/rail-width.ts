@@ -7,6 +7,14 @@ const RAIL_WIDTH = 64
 export const SIDEBAR_SLIDE_MS = 280
 export const SIDEBAR_SLIDE = `${SIDEBAR_SLIDE_MS}ms var(--ease)`
 
+// Apart, so a hand resting on the line does not flip the sidebar back and forth.
+const COLLAPSE_BELOW = 130
+const EXPAND_ABOVE = 170
+
+export function collapsedAt(x: number, collapsed: boolean): boolean {
+  return collapsed ? x <= EXPAND_ABOVE : x < COLLAPSE_BELOW
+}
+
 export function railWidth(fullScreen: boolean, platform: Platform): number {
   return fullScreen || platform === 'windows' ? RAIL_WIDTH : WINDOW_BUTTONS_RAIL_WIDTH
 }

@@ -4,17 +4,14 @@ import {
   MAX_SIDEBAR_WIDTH,
   MIN_SIDEBAR_WIDTH
 } from '../../../shared/sidebar-width'
-import { sidebarWidth } from '../rail-width'
-import { clampSidebarWidth, collapsedAt } from '../sidebar-edge'
+import { collapsedAt, sidebarWidth } from '../rail-width'
 import { run } from '../store'
 import { t } from '../strings/t'
 
 const KEY_STEP = 20
 
-interface Drag {
-  collapsed: boolean
-  width: number | null
-}
+const clamp = (width: number): number =>
+  Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, Math.round(width)))
 
 export function SidebarResizer({
   width,
@@ -26,7 +23,7 @@ export function SidebarResizer({
   collapsible: boolean
 }): React.JSX.Element {
   const handle = useRef<HTMLDivElement>(null)
-  const drag = useRef<Drag | null>(null)
+  const dragged = useRef<number | 'rail' | null>(null)
   const save = (next: number): void => {
     if (next !== width) run(window.moly.updateSettings({ sidebarWidth: next }))
   }
@@ -36,8 +33,8 @@ export function SidebarResizer({
   useLayoutEffect(() => {
     const frame = handle.current?.parentElement
     frame?.removeAttribute('data-resizing')
-    if (!rail)
-      frame?.style.setProperty('--sidebar-width', sidebarWidth(drag.current?.width ?? width))
+    const shown = typeof dragged.current === 'number' ? dragged.current : width
+    if (!rail) frame?.style.setProperty('--sidebar-width', sidebarWidth(shown))
   }, [rail, width])
   return (
     <div
@@ -53,31 +50,28 @@ export function SidebarResizer({
       onPointerDown={(event) => {
         if (event.button !== 0) return
         event.currentTarget.setPointerCapture(event.pointerId)
-        drag.current = { collapsed: rail, width: null }
+        dragged.current = rail ? 'rail' : width
       }}
       onPointerMove={(event) => {
-        const { currentTarget, clientX, pointerId } = event
-        const now = drag.current
-        if (!now || !currentTarget.hasPointerCapture(pointerId)) return
-        const collapsed = collapsible && collapsedAt(clientX, now.collapsed)
-        if (collapsed !== now.collapsed) {
-          drag.current = { collapsed, width: collapsed ? null : clampSidebarWidth(clientX) }
+        const from = dragged.current
+        if (from === null) return
+        const collapsed = collapsible && collapsedAt(event.clientX, from === 'rail')
+        const next = collapsed ? 'rail' : clamp(event.clientX)
+        if (next === from) return
+        dragged.current = next
+        if (next === 'rail' || from === 'rail') {
           collapse(collapsed)
           return
         }
-        const next = clampSidebarWidth(clientX)
-        if (collapsed || next === now.width) return
-        now.width = next
         // Straight to the frame, so a drag does not draw the whole app again on every move.
-        const frame = currentTarget.parentElement
+        const frame = event.currentTarget.parentElement
         frame?.toggleAttribute('data-resizing', true)
         frame?.style.setProperty('--sidebar-width', sidebarWidth(next))
       }}
       onLostPointerCapture={(event) => {
         event.currentTarget.parentElement?.removeAttribute('data-resizing')
-        const next = drag.current?.width ?? null
-        drag.current = null
-        if (next !== null) save(next)
+        if (typeof dragged.current === 'number') save(dragged.current)
+        dragged.current = null
       }}
       onDoubleClick={() => (rail ? collapse(false) : save(DEFAULT_SIDEBAR_WIDTH))}
       onKeyDown={(event) => {
@@ -87,7 +81,7 @@ export function SidebarResizer({
         if (rail) {
           if (wider) collapse(false)
         } else if (!wider && collapsible && width === MIN_SIDEBAR_WIDTH) collapse(true)
-        else save(clampSidebarWidth(width + (wider ? KEY_STEP : -KEY_STEP)))
+        else save(clamp(width + (wider ? KEY_STEP : -KEY_STEP)))
       }}
     />
   )

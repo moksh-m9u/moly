@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 import { usePopover } from '../hooks'
-import { placeBeside, type BesidePlacement } from '../popover-placement'
+import { placeBeside, type MenuPlacement } from '../popover-placement'
 import type { ProjectMark } from '../project-marks'
 import { spaceInk } from '../space-ink'
 import { useMoly } from '../store'
@@ -28,7 +28,7 @@ export function RailProject({
   const { open, setOpen, ref } = usePopover<HTMLDivElement>()
   const trigger = useRef<HTMLButtonElement>(null)
   const list = useRef<HTMLDivElement>(null)
-  const [placement, setPlacement] = useState<BesidePlacement | null>(null)
+  const [placement, setPlacement] = useState<MenuPlacement | null>(null)
   const sessionId = useMoly((store) => store.selectedSessionId)
   const [openedOn, setOpenedOn] = useState(sessionId)
   if (openedOn !== sessionId) {

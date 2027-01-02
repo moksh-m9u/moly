@@ -256,18 +256,16 @@ export function Sidebar({
                 )
                 const selected = sessions.some((session) => session.id === selectedSessionId)
                 const attention = projectAttention(state, requests, quickReplies, project.id)
+                const name = projectName(state, project)
                 const label = attention
-                  ? t('sidebar.projectState', {
-                      project: projectName(state, project),
-                      state: t(`status.${attention}`)
-                    })
-                  : projectName(state, project)
+                  ? t('sidebar.projectState', { project: name, state: t(`status.${attention}`) })
+                  : name
                 const mark = marks.get(project.id)
                 return (
                   mark && (
                     <RailProject
                       key={project.id}
-                      name={projectName(state, project)}
+                      name={name}
                       label={label}
                       mark={mark}
                       selected={selected}
