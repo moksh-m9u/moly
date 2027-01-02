@@ -143,6 +143,21 @@ it('parses allowed transports and a tree link with a confined subpath', () => {
   expect(parseSkillGitUrl('git@host:org/repo').url).toBe('git@host:org/repo')
   expect(() => parseSkillGitUrl('https://host/org/repo/tree/main/%2e%2e/escape')).toThrow()
 })
+it('reads a link to a SKILL.md file as the folder that holds it', () => {
+  expect(parseSkillGitUrl('https://host/org/repo/blob/main/skills/a/SKILL.md')).toEqual({
+    url: 'https://host/org/repo',
+    rest: 'main/skills/a'
+  })
+  expect(parseSkillGitUrl('https://host/org/repo/blob/main/SKILL.md')).toEqual({
+    url: 'https://host/org/repo',
+    rest: 'main'
+  })
+  expect(parseSkillGitUrl('https://host/group/repo/-/blob/main/tree/a/SKILL.md')).toEqual({
+    url: 'https://host/group/repo',
+    rest: 'main/tree/a'
+  })
+  expect(() => parseSkillGitUrl('https://host/org/repo/blob/SKILL.md')).toThrow()
+})
 it('clones shallow through the supplied environment, restricts the search and always removes temp data', async () => {
   let temporary = ''
   const run = vi.fn(

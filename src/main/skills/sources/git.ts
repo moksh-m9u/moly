@@ -60,16 +60,16 @@ export function parseSkillGitUrl(input: string): { url: string; rest: string } {
     )
   )
     return invalid()
-  const tree = parts.indexOf('tree', 2)
+  const linksSkillFile = parts.at(-1) === 'SKILL.md'
+  const tree = parts.findIndex(
+    (part, index) => index >= 2 && (part === 'tree' || (part === 'blob' && linksSkillFile))
+  )
   if (tree < 0) return { url: input, rest: '' }
-  const ref = parts[tree + 1]
-  if (!ref || ref.startsWith('-')) return invalid()
+  const folder = parts.slice(tree + 1, parts[tree] === 'blob' ? -1 : undefined)
+  if (!folder[0] || folder[0].startsWith('-')) return invalid()
   return {
     url: `${url.protocol}//${url.username ? url.username + '@' : ''}${url.host}/${parts.slice(0, parts[tree - 1] === '-' ? tree - 1 : tree).join('/')}`,
-    rest: parts
-      .slice(tree + 1)
-      .join('/')
-      .replace(/\/+$/, '')
+    rest: folder.join('/').replace(/\/+$/, '')
   }
 }
 
