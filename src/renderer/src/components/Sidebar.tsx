@@ -114,7 +114,13 @@ import {
 // Queued and backlog tasks an opened fold lists; the Tasks panel holds the rest.
 const FOLDED_SHOWN = 6
 
-export function Sidebar({ state }: { state: AppState }): React.JSX.Element {
+export function Sidebar({
+  state,
+  leaving = false
+}: {
+  state: AppState
+  leaving?: boolean
+}): React.JSX.Element {
   const drag = useSidebarDragProvider(state)
   const space = useMoly((store) =>
     currentSpace(state, store.selectedSpaceId, store.selectedSessionId)
@@ -167,7 +173,7 @@ export function Sidebar({ state }: { state: AppState }): React.JSX.Element {
   }))
   const waiting = spaces.filter(({ status }) => needsAttention(status)).length
 
-  if (state.settings.sidebarCollapsed) {
+  if (state.settings.sidebarCollapsed && !leaving) {
     return (
       <SidebarDragContext.Provider value={drag}>
         <nav
@@ -293,7 +299,8 @@ export function Sidebar({ state }: { state: AppState }): React.JSX.Element {
       <nav
         ref={swipeRef}
         aria-label={t('sidebar.label')}
-        className={`flex min-h-0 min-w-0 flex-col ${moving ? 'overflow-hidden' : ''}`}
+        inert={leaving}
+        className={`flex min-h-0 min-w-0 flex-col ${moving ? 'overflow-hidden' : ''} ${leaving ? 'is-leaving' : ''}`}
       >
         <div className="flex min-h-0 flex-1 flex-col">
           <SpaceTabs

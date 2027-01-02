@@ -1502,6 +1502,12 @@
   }
 }
 
+@keyframes fadeout {
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes pop-in {
   from {
     opacity: 0;
@@ -1780,6 +1786,9 @@
   }
   .sidebar-resizer:is(:hover, :active, :focus-visible)::after {
     opacity: 0.6;
+  }
+  .window-frame > .is-leaving {
+    animation: fadeout 280ms var(--ease) forwards;
   }
   /* Holds its place while the column beside it slides. */
   .window-frame > .side-rail {

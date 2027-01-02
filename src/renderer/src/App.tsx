@@ -30,7 +30,7 @@ import { LostWorkTools } from './components/LostWorkTools'
 import { SettingsPanel } from './components/SettingsPanel'
 import { SettingsSidebar } from './components/settings/SettingsSidebar'
 import { SkillsScreen } from './components/skills/SkillsScreen'
-import { Sidebar } from './components/Sidebar'
+import { SidebarColumn } from './components/SidebarColumn'
 import { TitleBar } from './components/TitleBar'
 import { UpdateCard } from './components/UpdateCard'
 import { SidebarResizer } from './components/SidebarResizer'
@@ -196,18 +196,7 @@ function AppView(): React.JSX.Element {
         <SkillsScreen notices={notices} />
       ) : (
         <>
-          {settingsView ? (
-            <SettingsSidebar state={state} />
-          ) : (
-            <ViewBoundary
-              key={rail ? 'rail' : 'full'}
-              title={t('sidebar.failed.title')}
-              body={t('sidebar.failed.body')}
-              compact={rail}
-            >
-              <Sidebar state={state} />
-            </ViewBoundary>
-          )}
+          {settingsView ? <SettingsSidebar state={state} /> : <SidebarColumn state={state} />}
           <main className="working-card flex min-h-0 min-w-0 flex-col bg-bg">
             {notices}
             {settingsView ? (
