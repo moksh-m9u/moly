@@ -81,6 +81,19 @@ describe('checkSkillFormat', () => {
   })
 })
 
+describe('front matter delimiters', () => {
+  it.each(['--- \nname: a\n---\nBody', '---\t\r\nname: a\r\n--- \r\nBody'])(
+    'allows blanks after the dashes: %j',
+    (text) => {
+      expect(parseFrontmatter(text)).toMatchObject({ present: true, name: 'a', body: 'Body' })
+    }
+  )
+
+  it('needs the dashes alone on the first line', () => {
+    expect(parseFrontmatter('--- a\nname: a\n---\n').present).toBe(false)
+  })
+})
+
 describe('front matter compatibility', () => {
   it('reads the field when present', () => {
     expect(parseFrontmatter('---\nname: a\ncompatibility: Needs git\n---\n').compatibility).toBe(

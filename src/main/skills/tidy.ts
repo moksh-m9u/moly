@@ -11,7 +11,7 @@ import { resolvedPath } from './placement-state'
 import { readSkillMeta, type SkillMeta } from './skill-meta'
 import { checkSkillFormat, SkillFormatRefusal } from './skill-format'
 
-const FRONTMATTER = /^(\uFEFF?---\r?\n)([\s\S]*?)(\r?\n---)/
+const FRONTMATTER = /^(\uFEFF?---[ \t]*\r?\n)([\s\S]*?)(\r?\n---)/
 // The field runs over every following indented line, and over blank lines only when an indented
 // line comes after them, so block, folded and multi-line scalars are replaced whole.
 const NAME_FIELD = /^name:[^\r\n]*(?:(?:\r?\n[ \t]*)*\r?\n[ \t]+\S[^\r\n]*)*/m

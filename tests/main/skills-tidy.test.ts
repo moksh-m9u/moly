@@ -155,6 +155,12 @@ it('keeps every other frontmatter character as written, including replacement pa
   expect(withSkillName(text, 'review-kit')).toBe(text.replace('name: review', 'name: review-kit'))
 })
 
+it('renames a skill whose opening dashes end in a blank', () => {
+  expect(withSkillName('--- \nname: review\n---\nbody\n', 'review-kit')).toBe(
+    '--- \nname: review-kit\n---\nbody\n'
+  )
+})
+
 it('replaces a block or folded name whole', () => {
   expect(withSkillName('---\nname: |\n  old\n  name\ndescription: x\n---\n', 'new')).toBe(
     '---\nname: new\ndescription: x\n---\n'

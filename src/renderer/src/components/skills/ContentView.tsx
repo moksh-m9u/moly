@@ -7,7 +7,7 @@ import { MarkdownTextPart } from '../aui/markdown'
 import { useLoaded } from './hooks'
 import { sourceDetails } from './view-model'
 
-const FRONTMATTER = /^\uFEFF?---\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/
+const FRONTMATTER = /^\uFEFF?---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?:\r?\n|$)/
 
 export function ContentView({ skill }: { skill: LibrarySkill }): React.JSX.Element {
   const { name } = skill

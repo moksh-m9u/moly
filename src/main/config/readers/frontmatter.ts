@@ -10,7 +10,7 @@ export interface Frontmatter {
   malformed: boolean
 }
 
-const BLOCK = /^---\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/
+const BLOCK = /^---[ \t]*\r?\n(?:([\s\S]*?)\r?\n)?---[ \t]*(?:\r?\n|$)/
 
 const BLANK = { name: null, description: null, compatibility: null }
 
