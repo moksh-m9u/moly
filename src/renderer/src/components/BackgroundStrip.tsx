@@ -314,6 +314,7 @@ function TaskDetail({
       clearInterval(timer)
     }
   }, [sessionId, item.id, readable])
+  const shown = lastLines(output ?? '')
   return (
     <div className="border-t border-line pl-8 pr-2.5 py-2 text-[11px] text-muted">
       {item.command && (
@@ -327,12 +328,10 @@ function TaskDetail({
           {t('background.outputUnavailable')}
         </p>
       ) : (
-        output?.trim() && (
+        shown && (
           <>
             <div className="mt-2">{t('background.output')}</div>
-            <pre className="mt-0.5 whitespace-pre-wrap break-all text-fg-2">
-              {lastLines(output)}
-            </pre>
+            <pre className="mt-0.5 whitespace-pre-wrap break-all text-fg-2">{shown}</pre>
           </>
         )
       )}

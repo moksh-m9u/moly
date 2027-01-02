@@ -1,5 +1,7 @@
 import { backgroundCounts, isWaiting, type SpawnedHelper } from './background-count'
 import { sessionWorking, isStoppable, kindLabelOf } from '../../shared/background'
+import { splitLines } from '../../shared/lines'
+import { plainLine } from '../../shared/orchestrator/test-output-lines'
 import type { BackgroundItem, Session } from '../../shared/types'
 import { contextOf, isDone } from './board-model'
 import { durationLabel, tokensLabel } from './format'
@@ -120,6 +122,12 @@ export function spawnedRow(
 
 const OUTPUT_LINES = 12
 
+// A carriage return redraws the line. One with nothing after it has drawn nothing yet, or belongs
+// to the line end, so the line shows its last piece with text.
+const shownText = (line: string): string => line.split('\r').findLast(Boolean) ?? ''
+
 export function lastLines(output: string): string {
-  return output.trimEnd().split('\n').slice(-OUTPUT_LINES).join('\n')
+  // A move to the first column redraws the line as a carriage return does.
+  const returned = output.replaceAll('\u001b[G', '\r').replaceAll('\u001b[1G', '\r')
+  return splitLines(plainLine(returned).trimEnd()).slice(-OUTPUT_LINES).map(shownText).join('\n')
 }

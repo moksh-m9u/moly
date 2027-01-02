@@ -338,7 +338,7 @@ it('a task row carries no agent-waiting flag', async () => {
   expect(get(container, 'li').textContent).not.toMatch(/isn.t waiting/i)
 })
 
-it('opens a task to its command and the last lines of its output, read until the row closes', async () => {
+it('opens a task to its command and last output lines, with no heading for codes alone, until closed', async () => {
   vi.useFakeTimers()
   const taskOutput = vi.fn().mockResolvedValue('building\nstep 1')
   mockMoly({ taskOutput })
@@ -352,6 +352,9 @@ it('opens a task to its command and the last lines of its output, read until the
   taskOutput.mockResolvedValue('building\nstep 2')
   await act(() => vi.advanceTimersByTimeAsync(2000))
   expect(container.textContent).toContain('step 2')
+  taskOutput.mockResolvedValue('\u001b[?25l')
+  await act(() => vi.advanceTimersByTimeAsync(2000))
+  expect(container.textContent).not.toContain(en.background.output)
   await click(button(container, en.background.openLabel.replace('{name}', 'Server')))
   const reads = taskOutput.mock.calls.length
   await act(() => vi.advanceTimersByTimeAsync(10_000))
