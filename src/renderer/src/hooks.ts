@@ -103,6 +103,11 @@ export function useWorkChecks(
 
 const openPopovers: HTMLElement[] = []
 
+// A modal opened from inside a popover lives in it, so the popover stays until the modal is done.
+function underModal(popover: HTMLElement): boolean {
+  return [...document.querySelectorAll('dialog[open]')].some((dialog) => !dialog.contains(popover))
+}
+
 export function usePopover<T extends HTMLElement>(): {
   open: boolean
   setOpen: (open: boolean) => void
@@ -116,10 +121,11 @@ export function usePopover<T extends HTMLElement>(): {
     openPopovers.push(element)
     const trigger = element.querySelector<HTMLElement>('[aria-expanded="true"]')
     const onPointer = (event: MouseEvent): void => {
+      if (underModal(element)) return
       if (event.target instanceof Node && !ref.current?.contains(event.target)) setOpen(false)
     }
     const onKey = (event: KeyboardEvent): void => {
-      if (openPopovers.at(-1) !== element) return
+      if (openPopovers.at(-1) !== element || underModal(element)) return
       if (event.key === 'Escape') {
         event.preventDefault()
         setOpen(false)

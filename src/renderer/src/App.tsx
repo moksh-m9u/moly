@@ -250,7 +250,11 @@ function AppView(): React.JSX.Element {
           </main>
         </>
       )}
-      {!rail && <SidebarResizer width={state.settings.sidebarWidth} />}
+      <SidebarResizer
+        width={state.settings.sidebarWidth}
+        rail={rail}
+        collapsible={settingsView === null}
+      />
       <UpdateCard state={state} />
       <StarQuestion accounts={state.githubAccounts} />
       {newProject && <NewProjectDialog state={state} {...newProject} />}

@@ -26,6 +26,7 @@ import {
   type LucideIcon
 } from 'lucide-react'
 import type { SpaceIcon, SpaceLookValue } from '../../../shared/space-look'
+import { spaceInk } from '../space-ink'
 const glyphs: Record<SpaceIcon, LucideIcon> = {
   briefcase: Briefcase,
   paw: PawPrint,
@@ -66,9 +67,7 @@ export function SpaceMark({
       aria-hidden="true"
       data-space-icon={space.icon}
       style={{
-        color: muted
-          ? 'var(--muted)'
-          : `color-mix(in srgb, var(--space-${space.color}) var(--space-glyph-${space.color}), var(--fg))`
+        color: muted ? 'var(--muted)' : spaceInk(space.color)
       }}
     >
       {/* Inline styles must beat the global .lucide and selected rail/button rules. */}

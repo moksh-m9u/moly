@@ -6,8 +6,8 @@ import { t } from '../strings/t'
 import { Sidebar } from './Sidebar'
 import { ViewBoundary } from './ViewBoundary'
 
-// On collapse the full sidebar stays until its column has slid shut, so no empty strip shows
-// between the rail and the working card.
+// On collapse the full sidebar stays over the rail until their column has slid shut, so the rail
+// fades in where the full one fades out and no empty strip shows beside the working card.
 function useLeaving(collapsed: boolean): boolean {
   const [settled, setSettled] = useState(collapsed)
   if (!collapsed && settled) setSettled(false)
@@ -23,15 +23,19 @@ function useLeaving(collapsed: boolean): boolean {
 export function SidebarColumn({ state }: { state: AppState }): React.JSX.Element {
   const { sidebarCollapsed } = state.settings
   const leaving = useLeaving(sidebarCollapsed)
-  const rail = sidebarCollapsed && !leaving
+  const failed = { title: t('sidebar.failed.title'), body: t('sidebar.failed.body') }
   return (
-    <ViewBoundary
-      key={rail ? 'rail' : 'full'}
-      title={t('sidebar.failed.title')}
-      body={t('sidebar.failed.body')}
-      compact={rail}
-    >
-      <Sidebar state={state} leaving={leaving} />
-    </ViewBoundary>
+    <>
+      {(!sidebarCollapsed || leaving) && (
+        <ViewBoundary key="full" {...failed}>
+          <Sidebar state={state} leaving={leaving} />
+        </ViewBoundary>
+      )}
+      {sidebarCollapsed && (
+        <ViewBoundary key="rail" {...failed} compact>
+          <Sidebar state={state} />
+        </ViewBoundary>
+      )}
+    </>
   )
 }

@@ -635,6 +635,22 @@
   .rail-item.is-selected .lucide {
     color: var(--accent-ink);
   }
+  .project-mark {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: color-mix(in srgb, currentColor 16%, transparent);
+    font-size: 12px;
+    font-weight: 650;
+  }
+  .rail-project-list {
+    position: fixed;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    outline: none;
+  }
   .rail-item .rail-mark {
     position: absolute;
     bottom: 2px;
@@ -1775,6 +1791,9 @@
     cursor: col-resize;
     touch-action: none;
   }
+  .sidebar-resizer.at-rail {
+    left: calc(var(--rail-width) - 4px);
+  }
   .sidebar-resizer::after {
     position: absolute;
     inset: 12px 3px;
@@ -1787,7 +1806,12 @@
   .sidebar-resizer:is(:hover, :active, :focus-visible)::after {
     opacity: 0.6;
   }
+  /* Out of the grid, whose cell the rail already takes. */
   .window-frame > .is-leaving {
+    position: fixed;
+    inset: 52px auto 0 0;
+    width: var(--sidebar-width);
+    margin-bottom: 0;
     animation: fadeout 280ms var(--ease) forwards;
   }
   /* Holds its place while the column beside it slides. */

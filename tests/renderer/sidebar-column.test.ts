@@ -35,7 +35,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-it('keeps the full sidebar, out of reach, until its column has slid shut', () => {
+it('keeps the full sidebar, out of reach, over the rail until their column has slid shut', () => {
   const state = showStateWithChat()
   const { container } = render(createElement(App))
   const full = get(container, FULL)
@@ -43,11 +43,12 @@ it('keeps the full sidebar, out of reach, until its column has slid shut', () =>
   collapse(state, true)
   expect(get(container, FULL)).toBe(full)
   expect(full.hasAttribute('inert')).toBe(true)
-  expect(container.querySelector(RAIL)).toBeNull()
+  const rail = get(container, RAIL)
+  expect(rail.hasAttribute('inert')).toBe(false)
 
   act(() => void vi.advanceTimersByTime(SIDEBAR_SLIDE_MS))
   expect(container.querySelector(FULL)).toBeNull()
-  expect(container.querySelector(RAIL)).not.toBeNull()
+  expect(get(container, RAIL)).toBe(rail)
 })
 
 it('keeps the same sidebar when it is expanded again during the slide', () => {
@@ -62,6 +63,7 @@ it('keeps the same sidebar when it is expanded again during the slide', () => {
 
   expect(get(container, FULL)).toBe(full)
   expect(full.hasAttribute('inert')).toBe(false)
+  expect(container.querySelector(RAIL)).toBeNull()
 })
 
 it('shows the rail at once under reduced motion, and when the app starts collapsed', () => {

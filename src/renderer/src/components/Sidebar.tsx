@@ -68,7 +68,7 @@ import {
   projectName,
   spaceAttention
 } from '../board-model'
-import { agentName, badgeLabel, monogram } from '../format'
+import { agentName, badgeLabel } from '../format'
 import { useShallow } from 'zustand/react/shallow'
 import { createPortal } from 'react-dom'
 import { sessionGlyph, sessionGlyphLabel } from '../glyphs'
@@ -86,12 +86,13 @@ import {
   selectTask,
   run,
   select,
-  toggleSidebar,
   setPreviousSessionsExpanded,
   useMoly
 } from '../store'
 import { plural, t } from '../strings/t'
 import { NewSessionMenu } from './NewSessionMenu'
+import { RailProject } from './RailProject'
+import { projectMarks } from '../project-marks'
 import { AgentLogo } from './AgentLogo'
 import { OrchestratorIcon } from './OrchestratorIcon'
 import { SessionNameField } from './SessionNameField'
@@ -173,7 +174,26 @@ export function Sidebar({
   }))
   const waiting = spaces.filter(({ status }) => needsAttention(status)).length
 
+  const projectTree = (project: Project): React.JSX.Element => (
+    <ProjectTree
+      key={project.id}
+      project={project}
+      claimed={claimed}
+      sessions={sessions}
+      works={works}
+      viewedProjectId={viewedProjectId}
+      viewedTaskId={selectedTaskId ?? null}
+      onRemove={setRemoving}
+      onDelete={setDeleting}
+      state={state}
+      selectedSessionId={selectedSessionId}
+    />
+  )
+
   if (state.settings.sidebarCollapsed && !leaving) {
+    const marks = projectMarks(
+      projects.map((project) => ({ id: project.id, name: projectName(state, project) }))
+    )
     return (
       <SidebarDragContext.Provider value={drag}>
         <nav
@@ -242,27 +262,21 @@ export function Sidebar({
                       state: t(`status.${attention}`)
                     })
                   : projectName(state, project)
+                const mark = marks.get(project.id)
                 return (
-                  <button
-                    key={project.id}
-                    {...drag({ kind: 'projects', id: project.id })}
-                    type="button"
-                    className={`rail-item ${selected ? 'is-selected' : ''}`}
-                    aria-label={label}
-                    title={label}
-                    onClick={toggleSidebar}
-                  >
-                    <span
-                      className={`num text-[15px] font-semibold ${selected ? 'text-accent-ink' : 'text-muted'}`}
+                  mark && (
+                    <RailProject
+                      key={project.id}
+                      name={projectName(state, project)}
+                      label={label}
+                      mark={mark}
+                      selected={selected}
+                      attention={attention}
+                      dragProps={drag({ kind: 'projects', id: project.id })}
                     >
-                      {monogram(projectName(state, project))}
-                    </span>
-                    {attention && (
-                      <span className="rail-mark [&>svg]:size-4">
-                        <StatusGlyph state={attention} />
-                      </span>
-                    )}
-                  </button>
+                      {projectTree(project)}
+                    </RailProject>
+                  )
                 )
               })}
             </div>
@@ -333,23 +347,7 @@ export function Sidebar({
                     {t('sidebar.noProjects')}
                   </p>
                 )}
-                <ul>
-                  {projects.map((project) => (
-                    <ProjectTree
-                      key={project.id}
-                      project={project}
-                      claimed={claimed}
-                      sessions={sessions}
-                      works={works}
-                      viewedProjectId={viewedProjectId}
-                      viewedTaskId={selectedTaskId ?? null}
-                      onRemove={setRemoving}
-                      onDelete={setDeleting}
-                      state={state}
-                      selectedSessionId={selectedSessionId}
-                    />
-                  ))}
-                </ul>
+                <ul>{projects.map(projectTree)}</ul>
               </div>
             </>
           )}

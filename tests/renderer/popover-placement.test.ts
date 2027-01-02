@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { placeMenu, placePopover } from '../../src/renderer/src/popover-placement'
+import { placeBeside, placeMenu, placePopover } from '../../src/renderer/src/popover-placement'
 
 const viewport = { width: 1000, height: 700 }
 
@@ -104,4 +104,19 @@ it('keeps the 470px limits table inside a window narrower than it, beside the co
       470
     )
   ).toEqual({ left: 8, bottom: 20, width: 404, maxHeight: 532 })
+})
+
+it('opens a list beside its trigger toward the half of the window with more room', () => {
+  expect(placeBeside({ right: 60, top: 100, bottom: 136 }, viewport, 300)).toEqual({
+    left: 64,
+    width: 300,
+    top: 100,
+    maxHeight: 592
+  })
+  expect(placeBeside({ right: 60, top: 600, bottom: 636 }, viewport, 300)).toEqual({
+    left: 64,
+    width: 300,
+    bottom: 64,
+    maxHeight: 628
+  })
 })

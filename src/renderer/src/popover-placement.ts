@@ -31,6 +31,25 @@ export function placePopover(
   }
 }
 
+export type BesidePlacement = { left: number; width: number; maxHeight: number } & (
+  { top: number } | { bottom: number }
+)
+
+// Level with its trigger, and growing toward the half of the window with more room.
+export function placeBeside(
+  anchor: Pick<DOMRect, 'right' | 'top' | 'bottom'>,
+  viewport: { width: number; height: number },
+  preferredWidth: number
+): BesidePlacement {
+  const width = fittedWidth(preferredWidth, viewport.width)
+  const left = Math.min(anchor.right + GAP, viewport.width - width - POPOVER_MARGIN)
+  const below = viewport.height - POPOVER_MARGIN - anchor.top
+  const above = anchor.bottom - POPOVER_MARGIN
+  return below >= above
+    ? { left, width, top: anchor.top, maxHeight: Math.max(0, below) }
+    : { left, width, bottom: viewport.height - anchor.bottom, maxHeight: above }
+}
+
 export type MenuPlacement = { left: number; width: number; maxHeight: number } & (
   { top: number } | { bottom: number }
 )
