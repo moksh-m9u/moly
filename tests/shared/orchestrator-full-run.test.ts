@@ -776,6 +776,19 @@ describe('re-running one test', () => {
     expect(rerunnableFailures(' FAIL  tests/a.test.ts > s > t\n FAIL  odd name')).toEqual([])
   })
 
+  it('re-runs a failure of a vitest project by its file, once when several projects ran it', () => {
+    const output = [
+      ' FAIL  |web| tests/a.test.ts > s > t',
+      ' FAIL  |web (chromium)| tests/a.test.ts > s > t',
+      ' FAIL  |node| tests/b | c.test.ts > one'
+    ]
+    expect(rerunnableFailures(output.slice(0, 2).join('\n'))).toEqual(['tests/a.test.ts > s > t'])
+    expect(failedTests(output.join('\n'))).toEqual([
+      'tests/a.test.ts > s > t',
+      'tests/b | c.test.ts > one'
+    ])
+  })
+
   it('does not count a run that ran no test as a pass', () => {
     expect(rerunPassed({ passed: true, output: '      Tests  1 passed (1)' })).toBe(true)
     expect(rerunPassed({ passed: true, output: 'Tests  1 skipped (1)' })).toBe(false)
